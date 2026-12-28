@@ -4,6 +4,7 @@ import { Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import CallButton from 'components/shared/call-button.component';
+import { IS_WHITE_LABEL } from 'configs';
 import { useAppSelector } from 'hooks';
 import { useIsMaxInstance } from 'hooks/use-is-max-instance';
 import { useIsTelegramInstance } from 'hooks/use-is-telegram-instance';
@@ -29,7 +30,11 @@ const ContactInfoDescription: FC = () => {
   const enableMarkdownLinks = isMax || isTelegram;
   const isGroup = activeChat.chatId?.includes('@g.us') || activeChat.chatId?.startsWith('-');
   const showCallButton =
-    !isMax && !isTelegram && !isGroup && (type === 'console-page' || type === 'instance-view-page');
+    !IS_WHITE_LABEL &&
+    !isMax &&
+    !isTelegram &&
+    !isGroup &&
+    (type === 'console-page' || type === 'instance-view-page');
 
   const {
     t,

@@ -15,3 +15,7 @@ export const localisation = {
   he: he_IL,
   tr: tr_TR,
 };
+
+// консоль в white-label режиме добавляет whiteLabel=true в адрес iframe
+export const IS_WHITE_LABEL =
+  new URLSearchParams(window.location.search).get('whiteLabel') === 'true';

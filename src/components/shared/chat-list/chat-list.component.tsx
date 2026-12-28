@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import ChatListItem from './chat-list-item.component';
 import ChatSearchInput from './chat-search-input.component';
+import { IS_WHITE_LABEL } from 'configs';
 import { useAppDispatch, useAppSelector, useMediaQuery } from 'hooks';
 import {
   useGetChatsQuery,
@@ -97,6 +98,7 @@ const ChatList: FC = () => {
 
   const limit = isMiniVersion ? 5 : matchMedia ? 16 : 12;
   const showCallButton =
+    !IS_WHITE_LABEL &&
     isMiniVersion &&
     typeInstance === 'whatsapp' &&
     (type === 'console-page' || type === 'instance-view-page');

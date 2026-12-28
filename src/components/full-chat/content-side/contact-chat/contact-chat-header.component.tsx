@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import waChatIcon from 'assets/messenger-logo/wa-chat.svg';
 import CallButton from 'components/shared/call-button.component';
 import AvatarImage from 'components/UI/avatar-image.component';
-import { FULL_CHAT_HISTORY_COUNT } from 'configs';
+import { FULL_CHAT_HISTORY_COUNT, IS_WHITE_LABEL } from 'configs';
 import { useActions, useAppSelector, useMediaQuery } from 'hooks';
 import { useGetChatHistoryQuery, useGetChatsQuery } from 'services/green-api/endpoints';
 import { selectActiveChat, selectType } from 'store/slices/chat.slice';
@@ -39,6 +39,7 @@ const ContactChatHeader: FC = () => {
   const isTelegram = typeInstance === 'telegram';
   const isGroup = activeChat.chatId?.includes('@g.us') || activeChat.chatId?.startsWith('-');
   const showCallButton =
+    !IS_WHITE_LABEL &&
     typeInstance === 'whatsapp' &&
     !isGroup &&
     (type === 'console-page' || type === 'instance-view-page');

@@ -5,7 +5,7 @@ import { Flex, Space, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import CallButton from 'components/shared/call-button.component';
-import { MINI_CHAT_HISTORY_COUNT } from 'configs';
+import { IS_WHITE_LABEL, MINI_CHAT_HISTORY_COUNT } from 'configs';
 import { useActions, useAppSelector } from 'hooks';
 import { useGetChatHistoryQuery, useGetChatsQuery } from 'services/green-api/endpoints';
 import { selectActiveChat, selectType } from 'store/slices/chat.slice';
@@ -25,7 +25,9 @@ const ChatHeader: FC = () => {
   const { setActiveChat } = useActions();
 
   const showCallButton =
-    typeInstance === 'whatsapp' && (type === 'console-page' || type === 'instance-view-page');
+    !IS_WHITE_LABEL &&
+    typeInstance === 'whatsapp' &&
+    (type === 'console-page' || type === 'instance-view-page');
 
   const { data: chats } = useGetChatsQuery(instanceCredentials, {
     skip:

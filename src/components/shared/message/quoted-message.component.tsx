@@ -4,10 +4,8 @@ import { Space, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import MessageTooltip from './message-tooltip/message-tooltip.component';
-import { useAppSelector } from 'hooks';
 import { useIsMaxInstance } from 'hooks/use-is-max-instance';
 import { useIsTelegramInstance } from 'hooks/use-is-telegram-instance';
-import { selectMiniVersion } from 'store/slices/chat.slice';
 import { MessageDataForRender, QuotedMessageInterface, TypeConnectionMessage } from 'types';
 import {
   getFormattedMessage,
@@ -16,6 +14,7 @@ import {
   getPhoneNumberFromChatId,
   getTextMessage,
 } from 'utils';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 interface QuotedMessageProps {
   messageDataForRender: MessageDataForRender;
@@ -29,7 +28,6 @@ const QuotedMessage: FC<QuotedMessageProps> = ({ quotedMessage, type, messageDat
 
   const { i18n } = useTranslation();
 
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const isMax = useIsMaxInstance();
   const isTelegram = useIsTelegramInstance();
   const enableMarkdownLinks = isMax || isTelegram;
@@ -54,7 +52,7 @@ const QuotedMessage: FC<QuotedMessageProps> = ({ quotedMessage, type, messageDat
     >
       <Space
         direction="vertical"
-        className={`quoted-message ${isMiniVersion ? '' : 'full'} ${type === 'outgoing' ? 'outgoing' : 'incoming'} ${dir === 'rtl' ? 'rtl' : ''}`}
+        className={`quoted-message ${IS_MINI_VERSION ? '' : 'full'} ${type === 'outgoing' ? 'outgoing' : 'incoming'} ${dir === 'rtl' ? 'rtl' : ''}`}
       >
         {participant && <h5 className="text-overflow">{participant}</h5>}
         <Space>

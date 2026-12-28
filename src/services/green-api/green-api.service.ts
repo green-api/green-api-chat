@@ -8,13 +8,8 @@ import {
 
 import { RootState } from 'store';
 import { InstanceInterface, MessageInterface } from 'types';
-import {
-  getIsMiniVersion,
-  getLastChats,
-  updateAllChats,
-  updateLastChats,
-  getAllChats,
-} from 'utils';
+import { getLastChats, updateAllChats, updateLastChats, getAllChats } from 'utils';
+import { CHAT_TYPE, IS_MINI_VERSION } from 'utils/query-params';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: '',
@@ -33,7 +28,6 @@ const customQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError>
   }
 
   const state = api.getState() as RootState;
-  const type = state.chatReducer.type;
   const { idInstance, apiTokenInstance, apiUrl, mediaUrl, allMessages, minutesToRefetch } = (
     args as FetchArgs
   ).params as InstanceInterface & { allMessages?: boolean; minutesToRefetch?: number };
@@ -46,14 +40,14 @@ const customQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError>
   let minutes = minutesToRefetch ?? 3;
 
   if (!currentChats?.length) {
-    minutes = getIsMiniVersion(type) ? 1440 : 20160;
+    minutes = IS_MINI_VERSION ? 1440 : 20160;
 
-    if (type === 'partner-iframe') {
+    if (CHAT_TYPE === 'partner-iframe') {
       minutes = 12080;
     }
   }
 
-  if (!currentChats && getIsMiniVersion(type) && attemptIdToGetChats < 6) {
+  if (!currentChats && IS_MINI_VERSION && attemptIdToGetChats < 6) {
     minutes = 1440;
     attemptIdToGetChats++;
   }
@@ -94,13 +88,13 @@ const customQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError>
         ? getLastChats(
             lastIncomingMessages.data as MessageInterface[],
             lastOutgoingMessages.data as MessageInterface[],
-            getIsMiniVersion(type) ? 5 : undefined
+            IS_MINI_VERSION ? 5 : undefined
           )
         : updateLastChats(
             currentChats as MessageInterface[],
             lastIncomingMessages.data as MessageInterface[],
             lastOutgoingMessages.data as MessageInterface[],
-            getIsMiniVersion(type) ? 5 : undefined
+            IS_MINI_VERSION ? 5 : undefined
           );
     }
   }

@@ -4,12 +4,10 @@ import { getUTCDate } from './date.utils';
 import { isApiError } from './type-guard.utils';
 import { EXTERNAL_LINKS, Routes } from 'configs';
 import {
-  ChatType,
   CookieOptionsInterface,
   ExpandedInstanceInterface,
   LanguageLiteral,
   StateInstanceEnum,
-  TypeInstance,
   UserInterface,
 } from 'types';
 
@@ -63,10 +61,6 @@ export function getErrorMessage(error: unknown, t: i18n['t']): string | null {
 
 export function isPageInIframe() {
   return window.location !== window.parent.location;
-}
-
-export function getIsMiniVersion(type: ChatType) {
-  return isPageInIframe() && type === 'instance-view-page';
 }
 
 export function getFormData<Object_ extends object>(data: Object_): FormData {
@@ -140,30 +134,6 @@ export function getIsChatWorkingFromStorage(idInstance: number): boolean | null 
 
 export function setIsChatWorkingFromStorage(idInstance: number, isChatWorking: boolean): void {
   localStorage.setItem(idInstance.toString(), JSON.stringify(isChatWorking));
-}
-
-export function isPartnerChat(searchParams: URLSearchParams): boolean {
-  return (
-    searchParams.has('idInstance') &&
-    searchParams.has('apiTokenInstance') &&
-    searchParams.has('apiUrl') &&
-    searchParams.has('mediaUrl')
-  );
-}
-
-export function getTypeInstanceFromQuery(
-  typeInstance?: string | null,
-  fallback: TypeInstance = 'whatsapp'
-): TypeInstance {
-  if (!typeInstance) return fallback;
-
-  const normalized = typeInstance.trim().toLowerCase();
-
-  if (normalized === 'v3') return 'v3';
-  if (normalized === 'telegram') return 'telegram';
-  if (normalized === 'whatsapp') return 'whatsapp';
-
-  return fallback;
 }
 
 export function getSupportEmailByLanguage(language: LanguageLiteral) {

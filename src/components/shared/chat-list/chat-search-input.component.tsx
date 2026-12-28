@@ -2,7 +2,8 @@ import React, { useCallback } from 'react';
 
 import { Search } from 'components/UI/search.component';
 import { useActions, useAppSelector } from 'hooks';
-import { selectMiniVersion, selectSearchQuery } from 'store/slices/chat.slice';
+import { selectSearchQuery } from 'store/slices/chat.slice';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 interface ChatSearchInputProps {
   setPage: (page: number) => void;
@@ -10,8 +11,6 @@ interface ChatSearchInputProps {
 
 const ChatSearchInput: React.FC<ChatSearchInputProps> = ({ setPage }) => {
   const searchQuery = useAppSelector(selectSearchQuery);
-
-  const isMiniVersion = useAppSelector(selectMiniVersion);
 
   const { setSearchQuery } = useActions();
 
@@ -24,7 +23,7 @@ const ChatSearchInput: React.FC<ChatSearchInputProps> = ({ setPage }) => {
     [setPage]
   );
 
-  if (isMiniVersion) {
+  if (IS_MINI_VERSION) {
     return null;
   }
 

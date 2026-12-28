@@ -15,12 +15,12 @@ import {
   useSendMessageMutation,
 } from 'services/green-api/endpoints';
 import { serviceMethodsGreenApiEndpoints } from 'services/green-api/endpoints/service-methods.green-api.endpoints';
-import { selectMiniVersion, selectType } from 'store/slices/chat.slice';
 import { selectInstance, selectIsChatWorking } from 'store/slices/instances.slice';
 import { selectUser } from 'store/slices/user.slice';
 import { GetChatsParametersInterface, GetChatsResponseInterface, NewChatFormValues } from 'types';
 import { getPhoneNumberFromChatId, isAuth } from 'utils';
 import { isLidChatId, splitChatId } from 'utils/chat-id.utils';
+import { CHAT_TYPE, IS_MINI_VERSION } from 'utils/query-params';
 
 interface NewChatFormProps {
   onSubmitCallback?: () => void;
@@ -29,9 +29,7 @@ interface NewChatFormProps {
 const NewChatForm: FC<NewChatFormProps> = ({ onSubmitCallback }) => {
   const instanceCredentials = useAppSelector(selectInstance);
   const user = useAppSelector(selectUser);
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const isChatWorking = useAppSelector(selectIsChatWorking);
-  const type = useAppSelector(selectType);
   const isMax = useIsMaxInstance();
   const isTelegram = useIsTelegramInstance();
   const isMaxOrTelegram = isMax || isTelegram;
@@ -51,7 +49,8 @@ const NewChatForm: FC<NewChatFormProps> = ({ onSubmitCallback }) => {
   const standaloneChatTypes = ['partner-iframe', 'one-chat-only'];
 
   const onSendMessage = async (values: NewChatFormValues) => {
-    if (!isAuth(user) && !standaloneChatTypes.includes(type) && isChatWorking === false) return;
+    if (!isAuth(user) && !standaloneChatTypes.includes(CHAT_TYPE) && isChatWorking === false)
+      return;
 
     const { message, chatId, chatIdType } = values;
 
@@ -192,7 +191,7 @@ const NewChatForm: FC<NewChatFormProps> = ({ onSubmitCallback }) => {
       onSubmitCapture={() => form.setFields([{ name: 'response', errors: [], warnings: [] }])}
       onKeyDown={(e) => !e.ctrlKey && e.key === 'Enter' && form.submit()}
     >
-      {isMaxOrTelegram && type !== 'mobile-mode' && (
+      {isMaxOrTelegram && CHAT_TYPE !== 'mobile-mode' && (
         <Form.Item
           name="chatIdType"
           initialValue="chatId"
@@ -216,7 +215,7 @@ const NewChatForm: FC<NewChatFormProps> = ({ onSubmitCallback }) => {
         {({ getFieldValue }) => {
           const selectedType =
             getFieldValue('chatIdType') ||
-            (isMaxOrTelegram && type !== 'mobile-mode' ? 'chatId' : 'phone');
+            (isMaxOrTelegram && CHAT_TYPE !== 'mobile-mode' ? 'chatId' : 'phone');
           const isPhoneRuleNeeded = !isMaxOrTelegram || selectedType === 'phone';
           const minChatIdLength = isMaxOrTelegram ? 6 : 9;
 
@@ -270,7 +269,7 @@ const NewChatForm: FC<NewChatFormProps> = ({ onSubmitCallback }) => {
         }}
       </Form.Item>
       <Form.Item style={{ marginBottom: 0 }} name="response" className="response-form-item">
-        <Row gutter={[15, 15]} align={isMiniVersion ? 'bottom' : 'middle'}>
+        <Row gutter={[15, 15]} align={IS_MINI_VERSION ? 'bottom' : 'middle'}>
           <Col flex="auto">
             <Form.Item
               style={{ marginBottom: 0 }}

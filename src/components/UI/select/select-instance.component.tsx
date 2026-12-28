@@ -7,10 +7,10 @@ import SelectInstanceLabel from './select-instance-label.component';
 import { Search } from '../search.component';
 import { useActions, useAppSelector } from 'hooks';
 import { useGetInstancesQuery } from 'services/app/endpoints';
-import { selectType } from 'store/slices/chat.slice';
 import { selectInstance, selectInstanceList } from 'store/slices/instances.slice';
 import { selectUser } from 'store/slices/user.slice';
 import { getIsChatWorkingFromStorage } from 'utils';
+import { CHAT_TYPE } from 'utils/query-params';
 
 function moveSelectedToTop<T extends { idInstance: number }>(list: T[], selectedId?: number): T[] {
   if (!selectedId) return list;
@@ -23,7 +23,6 @@ function moveSelectedToTop<T extends { idInstance: number }>(list: T[], selected
 }
 
 const SelectInstance: FC = () => {
-  const type = useAppSelector(selectType);
   const { idUser, apiTokenUser, projectId } = useAppSelector(selectUser);
   const instanceList = useAppSelector(selectInstanceList);
   const selectedInstance = useAppSelector(selectInstance);
@@ -33,7 +32,7 @@ const SelectInstance: FC = () => {
 
   const { isLoading: isLoadingInstances } = useGetInstancesQuery(
     { idUser, apiTokenUser, projectId },
-    { skip: !idUser || !apiTokenUser || ['console-page', 'tab'].includes(type) }
+    { skip: !idUser || !apiTokenUser || ['console-page', 'tab'].includes(CHAT_TYPE) }
   );
 
   const [searchQuery, setSearchQuery] = useState('');

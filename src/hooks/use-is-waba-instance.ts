@@ -4,7 +4,7 @@ import { useAppSelector } from './redux.hook';
 import { selectInstance, selectInstanceList } from 'store/slices/instances.slice';
 
 const WABA_TYPE_ACCOUNTS = ['waba', 'whatsappbusiness', 'whatsappbusinessapi'];
-const WABA_INSTANCE_PREFIXES = ['7835', '9908'];
+const WABA_INSTANCE_PREFIXES = ['7835', '9908', '9992'];
 
 const normalizeTypeAccount = (value?: string) => value?.toLowerCase().replace(/[\s_-]/g, '') ?? '';
 

@@ -2,40 +2,24 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import { RootState } from 'store';
 import { InstancesState, TariffsEnum, TypeInstance } from 'types';
-import { getTypeInstanceFromQuery, withTrailingSlash } from 'utils';
+import { PARTNER_CREDENTIALS, QUERY_TYPE_INSTANCE } from 'utils/query-params';
 
 const getInitialStateFromStorage = (): Partial<InstancesState> | null => {
   try {
-    const params = new URLSearchParams(window.location.search);
-
-    const idInstance = params.get('idInstance');
-    const apiTokenInstance = params.get('apiTokenInstance');
-    const apiUrl = params.get('apiUrl');
-    const mediaUrl = params.get('mediaUrl');
-    const typeInstanceFromQuery = params.get('typeInstance') ?? params.get('instanceType');
-
     const initialStateFromStorage = localStorage.getItem('selectedInstance');
     const parsed = initialStateFromStorage
       ? (JSON.parse(initialStateFromStorage) as Partial<InstancesState>)
       : {};
 
-    const isQueryCredentialsProvided = !!(idInstance && apiTokenInstance && apiUrl && mediaUrl);
-    const selectedInstance = isQueryCredentialsProvided
-      ? {
-          idInstance: Number(idInstance),
-          apiTokenInstance,
-          apiUrl: withTrailingSlash(apiUrl),
-          mediaUrl: withTrailingSlash(mediaUrl),
-        }
-      : parsed.selectedInstance ?? undefined;
+    const selectedInstance = PARTNER_CREDENTIALS ?? parsed.selectedInstance;
 
     return {
       selectedInstance,
       tariff: parsed.tariff,
       enableCalls: parsed.enableCalls ?? false,
       isChatWorking: parsed.isChatWorking ?? null,
-      typeInstance: isQueryCredentialsProvided
-        ? getTypeInstanceFromQuery(typeInstanceFromQuery)
+      typeInstance: PARTNER_CREDENTIALS
+        ? QUERY_TYPE_INSTANCE
         : (parsed.typeInstance as TypeInstance) ?? 'whatsapp',
       instanceList: parsed.instanceList ?? null,
     };

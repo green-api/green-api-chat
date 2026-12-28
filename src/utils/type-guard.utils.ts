@@ -1,6 +1,5 @@
 import {
   ApiErrorResponse,
-  ChatType,
   GetContactInfoResponseInterface,
   GetGroupDataSuccessResponseInterface,
   MessageData,
@@ -8,7 +7,6 @@ import {
   MessagesDate,
   OutgoingTemplateMessage,
   TemplateMessageInterface,
-  Themes,
   TypeConnectionMessage,
 } from 'types';
 
@@ -50,19 +48,4 @@ export function isApiError(error: unknown): error is ApiErrorResponse {
 
 export function isConsoleMessageData(data: unknown): data is MessageData {
   return typeof data === 'object' && data !== null && 'type' in data && 'payload' in data;
-}
-
-export function isValidChatType(type: string): type is ChatType {
-  return (
-    type === 'tab' ||
-    type === 'console-page' ||
-    type === 'instance-view-page' ||
-    type === 'partner-iframe' ||
-    type === 'one-chat-only' ||
-    type === 'mobile-mode'
-  );
-}
-
-export function isValidTheme(theme: string): theme is Themes {
-  return theme === Themes.Default || theme === Themes.Dark;
 }

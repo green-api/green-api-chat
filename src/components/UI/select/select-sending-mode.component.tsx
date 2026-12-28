@@ -17,6 +17,14 @@ import { useIsMaxInstance } from 'hooks/use-is-max-instance';
 import { useIsWabaInstance } from 'hooks/use-is-waba-instance';
 import i18n from 'i18n';
 import { SendingMethodName } from 'types';
+import { IS_WHITE_LABEL } from 'utils/query-params';
+
+const HIDDEN_IN_WHITE_LABEL: SendingMethodName[] = [
+  'sendContact',
+  'sendLocation',
+  'sendButtons',
+  'sendPoll',
+];
 
 const SelectSendingMode: FC = () => {
   const { t } = useTranslation();
@@ -72,11 +80,15 @@ const SelectSendingMode: FC = () => {
     });
   }
 
+  const availableItems = IS_WHITE_LABEL
+    ? items.filter((item) => !HIDDEN_IN_WHITE_LABEL.includes(item?.key as SendingMethodName))
+    : items;
+
   return (
     <>
       <Dropdown
         menu={{
-          items,
+          items: availableItems,
           onClick: ({ key }) => setActiveSendingMode(key as SendingMethodName),
         }}
         placement={dir === 'rtl' ? 'topRight' : 'topLeft'}

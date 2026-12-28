@@ -13,15 +13,15 @@ import {
   useSendInteractiveButtonsReplyMutation,
 } from 'services/green-api/endpoints';
 import { journalsGreenApiEndpoints } from 'services/green-api/endpoints/journals.green-api.endpoints';
-import { selectActiveChat, selectMessageCount, selectMiniVersion } from 'store/slices/chat.slice';
+import { selectActiveChat, selectMessageCount } from 'store/slices/chat.slice';
 import { selectInstance } from 'store/slices/instances.slice';
 import { ActiveChat, ButtonsFormValues, MessageInterface } from 'types';
 import { updateAllChats } from 'utils';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 const ButtonsForm: FC = () => {
   const instanceCredentials = useAppSelector(selectInstance);
   const activeChat = useAppSelector(selectActiveChat) as ActiveChat;
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const messageCount = useAppSelector(selectMessageCount);
   const { setActiveSendingMode } = useActions();
   const dispatch = useAppDispatch();
@@ -62,7 +62,7 @@ const ButtonsForm: FC = () => {
         {
           ...instanceCredentials,
           chatId: activeChat.chatId,
-          count: isMiniVersion ? 10 : messageCount,
+          count: IS_MINI_VERSION ? 10 : messageCount,
         },
         (draftChatHistory) => {
           const existingMessage = draftChatHistory.find((msg) => msg.idMessage === data.idMessage);

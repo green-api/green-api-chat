@@ -38,15 +38,11 @@ export interface ChatState {
   activeChat: ActiveChat | null;
   userSideActiveMode: UserSideActiveMode;
   activeSendingMode: SendingMethodName | null;
-  isMiniVersion: boolean;
-  type: ChatType;
   messageCount: number;
   isContactInfoOpen: boolean;
   activeTemplate: WabaTemplateInterface | null;
   templateMessagesLoading: boolean;
   searchQuery: string;
-  description?: string;
-  brandImgUrl?: string;
   replyMessage: MessageDataForRender | null;
   lastMessagesByChatId: Record<string, MessageInterface | null>;
   lastMessagesInstanceKey: string | null;

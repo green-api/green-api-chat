@@ -10,17 +10,15 @@ import AuthorizationStatus from 'components/instance-auth/authorization-status.c
 import ChatList from 'components/shared/chat-list/chat-list.component';
 import { useActions, useAppSelector } from 'hooks';
 import { useInstanceSettings } from 'hooks/use-instance-settings.hook';
-import { selectMiniVersion, selectType } from 'store/slices/chat.slice';
 import {
   selectInstance,
   selectIsLastMessagesSyncingAfterAuthorization,
 } from 'store/slices/instances.slice';
 import { StateInstanceEnum } from 'types';
 import { isAuthorizedInstanceState } from 'utils';
+import { CHAT_TYPE, IS_MINI_VERSION } from 'utils/query-params';
 
 const Chats: FC = () => {
-  const isMiniVersion = useAppSelector(selectMiniVersion);
-  const type = useAppSelector(selectType);
   const instanceCredentials = useAppSelector(selectInstance);
   const isLastMessagesSyncingAfterAuthorization = useAppSelector(
     selectIsLastMessagesSyncingAfterAuthorization
@@ -34,10 +32,10 @@ const Chats: FC = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   const needToRenderNewChatBtn =
-    !isMiniVersion &&
+    !IS_MINI_VERSION &&
     isAuthorizedInstanceState(settings?.stateInstance) &&
-    type !== 'instance-view-page' &&
-    type !== 'one-chat-only';
+    CHAT_TYPE !== 'instance-view-page' &&
+    CHAT_TYPE !== 'one-chat-only';
 
   return (
     <Flex className="chats" vertical>
@@ -45,9 +43,9 @@ const Chats: FC = () => {
         align="center"
         gap={8}
         style={{ padding: '6px 20px' }}
-        justify={type === 'mobile-mode' ? 'end' : 'space-between'}
+        justify={CHAT_TYPE === 'mobile-mode' ? 'end' : 'space-between'}
       >
-        {type !== 'mobile-mode' && (
+        {CHAT_TYPE !== 'mobile-mode' && (
           <Flex gap={20} align="center">
             <p style={{ fontSize: '1.5rem' }}>{t('CHAT_HEADER')}</p>
             <AuthorizationStatus />
@@ -61,7 +59,7 @@ const Chats: FC = () => {
         )}
         <Flex gap={14} align="center">
           {needToRenderNewChatBtn &&
-            (type === 'mobile-mode' ? (
+            (CHAT_TYPE === 'mobile-mode' ? (
               <Button
                 className="p-10"
                 onClick={() => setIsVisible(true)}
@@ -71,7 +69,7 @@ const Chats: FC = () => {
                 icon={<PlusOutlined className="new-chat-btn" />}
               />
             ) : (
-              <a className={type === 'partner-iframe' ? 'p-10' : undefined}>
+              <a className={CHAT_TYPE === 'partner-iframe' ? 'p-10' : undefined}>
                 <NewChatIcon onClick={() => setIsVisible(true)} title={t('ADD_NEW_CHAT_HEADER')} />
               </a>
             ))}
@@ -82,7 +80,7 @@ const Chats: FC = () => {
         isLastMessagesSyncingAfterAuthorization) && (
         <ChatList key={instanceCredentials?.idInstance} />
       )}
-      {!isMiniVersion && type !== 'instance-view-page' && type !== 'one-chat-only' && (
+      {!IS_MINI_VERSION && CHAT_TYPE !== 'instance-view-page' && CHAT_TYPE !== 'one-chat-only' && (
         <AddNewChat isVisible={isVisible} setIsVisible={setIsVisible} />
       )}
     </Flex>

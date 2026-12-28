@@ -18,23 +18,17 @@ import SelectSendingMode from 'components/UI/select/select-sending-mode.componen
 import { useAppSelector, useFormWithLanguageValidation } from 'hooks';
 import { useIsMaxInstance } from 'hooks/use-is-max-instance';
 import { useIsTelegramInstance } from 'hooks/use-is-telegram-instance';
-import {
-  selectActiveChat,
-  selectReplyMessage,
-  selectMiniVersion,
-  selectType,
-} from 'store/slices/chat.slice';
+import { selectActiveChat, selectReplyMessage } from 'store/slices/chat.slice';
 import { selectInstance } from 'store/slices/instances.slice';
 import { selectPlatform } from 'store/slices/user.slice';
 import { ActiveChat, ChatFormValues } from 'types';
+import { CHAT_TYPE, IS_MINI_VERSION } from 'utils/query-params';
 
 const ChatForm: FC = () => {
   const instanceCredentials = useAppSelector(selectInstance);
   const activeChat = useAppSelector(selectActiveChat) as ActiveChat;
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const platform = useAppSelector(selectPlatform);
   const replyMessage = useAppSelector(selectReplyMessage);
-  const type = useAppSelector(selectType);
   const isMax = useIsMaxInstance();
   const isTelegram = useIsTelegramInstance();
   const isLinkFeatureEnabled = isMax || isTelegram;
@@ -91,10 +85,10 @@ const ChatForm: FC = () => {
   }, [activeChat.chatId, form]);
 
   useEffect(() => {
-    if (platform === 'web' && type !== 'mobile-mode') {
+    if (platform === 'web' && CHAT_TYPE !== 'mobile-mode') {
       messageEditorRef.current?.focus();
     }
-  }, [platform, type]);
+  }, [platform]);
 
   return (
     <Form
@@ -139,7 +133,7 @@ const ChatForm: FC = () => {
             style={{
               marginBottom: 0,
               flexShrink: 0,
-              visibility: inputValue || isMiniVersion ? 'initial' : 'hidden',
+              visibility: inputValue || IS_MINI_VERSION ? 'initial' : 'hidden',
             }}
           >
             <Button

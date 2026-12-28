@@ -8,12 +8,12 @@ import MessageInfo from './message-info.component';
 import MessageTooltipMenu from './message-tooltip-menu.component';
 import { useActions, useAppSelector } from 'hooks';
 import { useBreakpoint } from 'hooks/use-breakpoint.hook';
-import { selectMiniVersion } from 'store/slices/chat.slice';
 import {
   selectActiveServiceMethod,
   selectMessageMenuActiveMode,
 } from 'store/slices/message-menu.slice';
 import { MessageDataForRender } from 'types';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 interface MessageTooltipProps {
   messageDataForRender: MessageDataForRender;
@@ -29,7 +29,6 @@ const MessageTooltip: FC<PropsWithChildren<MessageTooltipProps>> = ({
 }) => {
   const tooltipMode = useAppSelector(selectMessageMenuActiveMode);
   const activeServiceMethod = useAppSelector(selectActiveServiceMethod);
-  const isMiniVersion = useAppSelector(selectMiniVersion);
 
   const { setMessageDataForRender, setMessageMenuActiveMode } = useActions();
 
@@ -53,9 +52,9 @@ const MessageTooltip: FC<PropsWithChildren<MessageTooltipProps>> = ({
 
   return (
     <Tooltip
-      trigger={isQuotedMessage || isMiniVersion ? 'hover' : 'click'}
+      trigger={isQuotedMessage || IS_MINI_VERSION ? 'hover' : 'click'}
       title={
-        isQuotedMessage || tooltipMode === 'messageInfo' || isMiniVersion ? (
+        isQuotedMessage || tooltipMode === 'messageInfo' || IS_MINI_VERSION ? (
           <MessageInfo jsonMessage={jsonMessage} />
         ) : (
           <MessageTooltipMenu onMenuItemClick={() => setIsVisible(false)} />
@@ -68,7 +67,7 @@ const MessageTooltip: FC<PropsWithChildren<MessageTooltipProps>> = ({
         marginInlineEnd: isMobile ? 20 : 0,
       }}
       onOpenChange={onOpenChange}
-      arrow={isQuotedMessage || isMiniVersion}
+      arrow={isQuotedMessage || IS_MINI_VERSION}
       open={visible}
     >
       {!isQuotedMessage && (

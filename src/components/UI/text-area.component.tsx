@@ -4,8 +4,7 @@ import { Input } from 'antd';
 import { TextAreaProps as AntdTextAreaProps } from 'antd/es/input/TextArea';
 import { useTranslation } from 'react-i18next';
 
-import { useAppSelector } from 'hooks';
-import { selectMiniVersion } from 'store/slices/chat.slice';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 interface TextAreaProps extends Omit<AntdTextAreaProps, 'onChange' | 'value'> {
   value?: string;
@@ -15,12 +14,11 @@ interface TextAreaProps extends Omit<AntdTextAreaProps, 'onChange' | 'value'> {
 
 const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
   ({ value, onChange, minRows, ...props }, ref) => {
-    const isMiniVersion = useAppSelector(selectMiniVersion);
     const { t } = useTranslation();
 
     const [newValue, setValue] = useState(value || '');
 
-    const computedMinRows = typeof minRows === 'number' ? minRows : isMiniVersion ? 5 : 1;
+    const computedMinRows = typeof minRows === 'number' ? minRows : IS_MINI_VERSION ? 5 : 1;
 
     useEffect(() => {
       setValue(value || '');
@@ -30,7 +28,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
       <Input.TextArea
         ref={ref}
         style={{
-          height: isMiniVersion ? undefined : 42,
+          height: IS_MINI_VERSION ? undefined : 42,
         }}
         autoSize={{ minRows: computedMinRows, maxRows: 5 }}
         maxLength={20_000}

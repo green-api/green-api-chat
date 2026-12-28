@@ -4,12 +4,11 @@ import { Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import CallButton from 'components/shared/call-button.component';
-import { IS_WHITE_LABEL } from 'configs';
 import { useAppSelector } from 'hooks';
 import { useIsMaxInstance } from 'hooks/use-is-max-instance';
 import { useIsTelegramInstance } from 'hooks/use-is-telegram-instance';
 import { useGetGroupDataQuery } from 'services/green-api/endpoints';
-import { selectActiveChat, selectType } from 'store/slices/chat.slice';
+import { selectActiveChat } from 'store/slices/chat.slice';
 import { selectInstance } from 'store/slices/instances.slice';
 import { ActiveChat, LanguageLiteral } from 'types';
 import {
@@ -20,11 +19,11 @@ import {
   isChannelGroupData,
   isContactInfo,
 } from 'utils';
+import { CHAT_TYPE, IS_WHITE_LABEL } from 'utils/query-params';
 
 const ContactInfoDescription: FC = () => {
   const activeChat = useAppSelector(selectActiveChat) as ActiveChat;
   const instanceCredentials = useAppSelector(selectInstance);
-  const type = useAppSelector(selectType);
   const isMax = useIsMaxInstance();
   const isTelegram = useIsTelegramInstance();
   const enableMarkdownLinks = isMax || isTelegram;
@@ -34,7 +33,7 @@ const ContactInfoDescription: FC = () => {
     !isMax &&
     !isTelegram &&
     !isGroup &&
-    (type === 'console-page' || type === 'instance-view-page');
+    (CHAT_TYPE === 'console-page' || CHAT_TYPE === 'instance-view-page');
 
   const {
     t,

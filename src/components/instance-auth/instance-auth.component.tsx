@@ -27,6 +27,7 @@ import {
 } from 'services/green-api/endpoints';
 import { selectInstance } from 'store/slices/instances.slice';
 import { fillJsxString, fillString, isAuthorizedInstanceState } from 'utils';
+import { IS_WHITE_LABEL } from 'utils/query-params';
 
 const LAST_MESSAGES_MINUTES_WINDOW = 26300;
 const LAST_MESSAGES_RETRY_LIMIT = 10;
@@ -283,16 +284,20 @@ export const AuthInstance = () => {
             />
           ),
         },
-        {
-          key: 'send-qr',
-          label: <span>{t('SEND_QR_TO_CLIENT')}</span>,
-          children: (
-            <SendQrAuthorization
-              qrLink={`${QR_HTTP_HOST}/waInstance${selectedInstance.idInstance}/${selectedInstance.apiTokenInstance}`}
-              language={i18n.resolvedLanguage ?? ''}
-            />
-          ),
-        },
+        ...(IS_WHITE_LABEL
+          ? []
+          : [
+              {
+                key: 'send-qr',
+                label: <span>{t('SEND_QR_TO_CLIENT')}</span>,
+                children: (
+                  <SendQrAuthorization
+                    qrLink={`${QR_HTTP_HOST}/waInstance${selectedInstance.idInstance}/${selectedInstance.apiTokenInstance}`}
+                    language={i18n.resolvedLanguage ?? ''}
+                  />
+                ),
+              },
+            ]),
       ]}
     />
   );
@@ -347,7 +352,9 @@ const QrAuthorization = ({
               vertical
               className={`qr__text ${isQrError ? 'qr__text--error' : ''}`}
             >
-              <TutorialLink link={tutorialLink} additionalClassName="text-center" />
+              {!IS_WHITE_LABEL && (
+                <TutorialLink link={tutorialLink} additionalClassName="text-center" />
+              )}
               <span>{t(qrText)}</span>
             </Flex>
           )}
@@ -380,12 +387,14 @@ const QrAuthorization = ({
               >
                 {t('LINK_BY')} {t('LINK_BY_PHONE')}
               </div>
-              <div
-                onClick={onSwitchToSendQr}
-                className="margin-top link link-blue link-hover-underline cursor-pointer"
-              >
-                {t('SEND_QR_TO_CLIENT')}
-              </div>
+              {!IS_WHITE_LABEL && (
+                <div
+                  onClick={onSwitchToSendQr}
+                  className="margin-top link link-blue link-hover-underline cursor-pointer"
+                >
+                  {t('SEND_QR_TO_CLIENT')}
+                </div>
+              )}
             </>
           )}
         </div>

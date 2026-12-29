@@ -20,7 +20,7 @@ import { selectUser } from 'store/slices/user.slice';
 import { GetChatsParametersInterface, GetChatsResponseInterface, NewChatFormValues } from 'types';
 import { getPhoneNumberFromChatId, isAuth } from 'utils';
 import { isLidChatId, splitChatId } from 'utils/chat-id.utils';
-import { CHAT_TYPE, IS_MINI_VERSION } from 'utils/query-params';
+import { CHAT_TYPE, IS_MINI_VERSION, IS_WHITE_LABEL } from 'utils/query-params';
 
 interface NewChatFormProps {
   onSubmitCallback?: () => void;
@@ -262,7 +262,11 @@ const NewChatForm: FC<NewChatFormProps> = ({ onSubmitCallback }) => {
                   }
                 />
               ) : (
-                <ChatIdInput disabled={!isAuth} autoComplete="off" />
+                <ChatIdInput
+                  disabled={!isAuth}
+                  autoComplete="off"
+                  suffixes={IS_WHITE_LABEL ? ['@c.us'] : undefined}
+                />
               )}
             </Form.Item>
           );

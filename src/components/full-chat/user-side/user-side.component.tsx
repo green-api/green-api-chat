@@ -3,11 +3,11 @@ import { FC } from 'react';
 import UserSideFooter from './user-side-footer.component';
 import { USER_SIDE_ITEMS } from 'configs';
 import { useAppSelector, useMediaQuery } from 'hooks';
-import { selectActiveChat, selectType, selectUserSideActiveMode } from 'store/slices/chat.slice';
+import { selectActiveChat, selectUserSideActiveMode } from 'store/slices/chat.slice';
+import { CHAT_TYPE } from 'utils/query-params';
 
 const UserSide: FC = () => {
   const userSideActiveMode = useAppSelector(selectUserSideActiveMode);
-  const type = useAppSelector(selectType);
   const activeChat = useAppSelector(selectActiveChat);
 
   const matchMedia = useMediaQuery('(max-width: 975px)');
@@ -16,10 +16,10 @@ const UserSide: FC = () => {
 
   return (
     <div
-      className={`user-side relative ${matchMedia && activeChat ? 'display-none' : ''} ${type === 'tab' ? 'chat-border' : ''}`}
+      className={`user-side relative ${matchMedia && activeChat ? 'display-none' : ''} ${CHAT_TYPE === 'tab' ? 'chat-border' : ''}`}
     >
       {content?.element}
-      {type === 'tab' && <UserSideFooter />}
+      {CHAT_TYPE === 'tab' && <UserSideFooter />}
     </div>
   );
 };

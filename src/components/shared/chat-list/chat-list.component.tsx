@@ -15,9 +15,7 @@ import {
   chatActions,
   selectActiveChat,
   selectLastMessagesByChatId,
-  selectMiniVersion,
   selectSearchQuery,
-  selectType,
 } from 'store/slices/chat.slice';
 import { selectInstance, selectTypeInstance } from 'store/slices/instances.slice';
 import { GetChatsResponseInterface, MessageInterface } from 'types';
@@ -33,6 +31,7 @@ import {
   loadSequentiallyWithDelay,
   updateAllChats,
 } from 'utils';
+import { CHAT_TYPE, IS_MINI_VERSION, IS_WHITE_LABEL } from 'utils/query-params';
 
 const { Title } = Typography;
 const CHATS_BATCH_SIZE = 100;
@@ -46,11 +45,9 @@ const SCROLL_LOAD_THRESHOLD_PX = 300;
 
 const ChatList: FC = () => {
   const instanceCredentials = useAppSelector(selectInstance);
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const typeInstance = useAppSelector(selectTypeInstance);
   const searchQuery = useAppSelector(selectSearchQuery);
   const greenApiQueries = useAppSelector((state) => state.greenAPI.queries);
-  const type = useAppSelector(selectType);
 
   const matchMedia = useMediaQuery('(min-height: 1200px)');
 
@@ -95,11 +92,12 @@ const ChatList: FC = () => {
   // appearing.
   const isLoadScheduledRef = useRef(false);
 
-  const limit = isMiniVersion ? 5 : matchMedia ? 16 : 12;
+  const limit = IS_MINI_VERSION ? 5 : matchMedia ? 16 : 12;
   const showCallButton =
-    isMiniVersion &&
+    !IS_WHITE_LABEL &&
+    IS_MINI_VERSION &&
     typeInstance === 'whatsapp' &&
-    (type === 'console-page' || type === 'instance-view-page');
+    (CHAT_TYPE === 'console-page' || CHAT_TYPE === 'instance-view-page');
 
   const handleNameExtracted = (chatId: string, name: string) => {
     setContactNames((prev) => ({
@@ -220,7 +218,7 @@ const ChatList: FC = () => {
   // when a sweep should run (on newly rendered chats, or on the fixed refresh interval).
   const runHistorySweep = useCallback(
     (candidates: GetChatsResponseInterface[]) => {
-      if (type === 'mobile-mode' && activeChat?.chatId) return;
+      if (CHAT_TYPE === 'mobile-mode' && activeChat?.chatId) return;
 
       // chats that came with `lastMessage` are handled by the seeding effect below —
       // only the rest need a separate history request
@@ -254,7 +252,7 @@ const ChatList: FC = () => {
             pendingHistoryChatIdsRef.current.delete(chat.chatId);
           }
         },
-        () => type === 'mobile-mode' && !!activeChatRef.current?.chatId
+        () => CHAT_TYPE === 'mobile-mode' && !!activeChatRef.current?.chatId
       ).then((results) => {
         // Items past `results.length` never reached the worker (the loop stopped early),
         // so they were never actually requested — release their pending mark or they'd be
@@ -266,7 +264,7 @@ const ChatList: FC = () => {
         setIsHistoryLoading(false);
       });
     },
-    [instanceCredentials, getChatLastMessage, dispatch, type, activeChat?.chatId]
+    [instanceCredentials, getChatLastMessage, dispatch, activeChat?.chatId]
   );
 
   // Uses `lastMessage` straight from getChats (MAX) on every poll, no extra requests.
@@ -517,7 +515,7 @@ const ChatList: FC = () => {
   if (!instanceCredentials?.idInstance || !instanceCredentials.apiTokenInstance) {
     return (
       <Empty
-        className={`empty p-10 ${isMiniVersion ? 'min-height-320' : 'height-720'}`}
+        className={`empty p-10 ${IS_MINI_VERSION ? 'min-height-320' : 'height-720'}`}
         description={t('SELECT_INSTANCE_PLACEHOLDER')}
       />
     );
@@ -527,7 +525,7 @@ const ChatList: FC = () => {
     if ('status' in error && error.status === 429) {
       return (
         <Flex
-          className={`contact-list ${isMiniVersion ? 'min-height-320' : 'height-720'}`}
+          className={`contact-list ${IS_MINI_VERSION ? 'min-height-320' : 'height-720'}`}
           align="center"
           justify="center"
         >
@@ -538,7 +536,7 @@ const ChatList: FC = () => {
 
     return (
       <Empty
-        className={`empty p-10 ${isMiniVersion ? 'min-height-320' : 'height-720'}`}
+        className={`empty p-10 ${IS_MINI_VERSION ? 'min-height-320' : 'height-720'}`}
         description={getErrorMessage(error, t)}
       />
     );
@@ -546,11 +544,11 @@ const ChatList: FC = () => {
 
   return (
     <>
-      {type !== 'mobile-mode' && <ChatSearchInput setPage={setPage} />}
+      {CHAT_TYPE !== 'mobile-mode' && <ChatSearchInput setPage={setPage} />}
 
       <div
         ref={chatListRef}
-        className={`contact-list px-2 overflow-auto ${isMiniVersion ? 'min-height-320' : 'height-720'}`}
+        className={`contact-list px-2 overflow-auto ${IS_MINI_VERSION ? 'min-height-320' : 'height-720'}`}
       >
         {showResults ? (
           <>
@@ -626,7 +624,7 @@ const ChatList: FC = () => {
               )}
               loading={{
                 spinning: isLoading,
-                className: `${isMiniVersion ? 'min-height-320' : 'height-720'}`,
+                className: `${IS_MINI_VERSION ? 'min-height-320' : 'height-720'}`,
                 size: 'large',
               }}
               locale={{
@@ -634,7 +632,7 @@ const ChatList: FC = () => {
               }}
             />
             {!isChatListLoading &&
-              !isMiniVersion &&
+              !IS_MINI_VERSION &&
               allMessages.length > 0 &&
               page * limit >= allMessages.length &&
               chats.length < chatsCount && (

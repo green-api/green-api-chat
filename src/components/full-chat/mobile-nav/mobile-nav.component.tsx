@@ -5,14 +5,14 @@ import { Flex } from 'antd';
 import AsideItem from '../aside/aside-item.component';
 import { asideBottomIconItems, asideTopIconItems } from 'configs';
 import { useAppSelector, useMediaQuery } from 'hooks';
-import { selectActiveChat, selectType } from 'store/slices/chat.slice';
+import { selectActiveChat } from 'store/slices/chat.slice';
 import { selectTypeInstance } from 'store/slices/instances.slice';
 import type { AsideItem as AsideItemInterface } from 'types';
+import { CHAT_TYPE } from 'utils/query-params';
 
 const MobileNav: FC = () => {
   const navRef = useRef<HTMLElement>(null);
 
-  const type = useAppSelector(selectType);
   const typeInstance = useAppSelector(selectTypeInstance);
   const activeChat = useAppSelector(selectActiveChat);
 
@@ -44,7 +44,7 @@ const MobileNav: FC = () => {
 
   if (!shouldRender) return null;
 
-  const items = [...asideTopIconItems(type, typeInstance), ...asideBottomIconItems].filter(
+  const items = [...asideTopIconItems(CHAT_TYPE, typeInstance), ...asideBottomIconItems].filter(
     (item): item is AsideItemInterface => !!item
   );
 

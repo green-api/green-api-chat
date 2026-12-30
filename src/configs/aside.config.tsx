@@ -13,6 +13,7 @@ import { Profile } from 'components/full-chat/user-side/settings/profile.compone
 import { Statuses } from 'components/full-chat/user-side/statuses/statuses.component';
 import { SettingsSelect } from 'components/UI/select/select-settigs.component';
 import { AsideItem, ChatType, TypeInstance, UserSideItem } from 'types';
+import { IS_WHITE_LABEL } from 'utils/query-params';
 
 export const asideTopIconItems: (
   type: ChatType,
@@ -22,10 +23,12 @@ export const asideTopIconItems: (
     ? { item: 'instance', title: 'INSTANCE', icon: <InstanceIcon /> }
     : null,
   { item: 'chats', title: 'CHATS_TITLE', icon: <ChatIcon /> },
-  typeInstance === 'whatsapp'
+  !IS_WHITE_LABEL && typeInstance === 'whatsapp'
     ? { item: 'statuses', title: 'STATUSES', icon: <StatusIcon />, waOnly: true }
     : null,
-  type !== 'one-chat-only' && (typeInstance === 'whatsapp' || typeInstance === 'v3')
+  !IS_WHITE_LABEL &&
+  type !== 'one-chat-only' &&
+  (typeInstance === 'whatsapp' || typeInstance === 'v3')
     ? { item: 'contacts', title: 'CONTACTS', icon: <ContactIcon /> }
     : null,
 ];

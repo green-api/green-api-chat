@@ -9,9 +9,10 @@ import { useIsMaxInstance } from 'hooks/use-is-max-instance';
 import { useIsTelegramInstance } from 'hooks/use-is-telegram-instance';
 import { useDownloadFileMutation } from 'services/green-api/endpoints';
 import { journalsGreenApiEndpoints } from 'services/green-api/endpoints/journals.green-api.endpoints';
-import { selectActiveChat, selectMessageCount, selectMiniVersion } from 'store/slices/chat.slice';
+import { selectActiveChat, selectMessageCount } from 'store/slices/chat.slice';
 import { selectInstance } from 'store/slices/instances.slice';
 import { getFormattedMessage, getMessageTypeIcon } from 'utils';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 const TextMessage: FC<
   Pick<
@@ -21,7 +22,6 @@ const TextMessage: FC<
     isCaption?: boolean;
   }
 > = ({ textMessage, typeMessage, downloadUrl, type, isCaption, jsonMessage }) => {
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const selectedInstance = useAppSelector(selectInstance);
   const messageCount = useAppSelector(selectMessageCount);
   const activeChat = useAppSelector(selectActiveChat);
@@ -107,7 +107,7 @@ const TextMessage: FC<
         {
           ...selectedInstance,
           chatId: activeChat?.chatId ?? chatId,
-          count: isMiniVersion ? 10 : messageCount,
+          count: IS_MINI_VERSION ? 10 : messageCount,
         },
         (draftChatHistory) => {
           const existingMessage = draftChatHistory.find((msg) => msg.idMessage === idMessage);
@@ -138,7 +138,7 @@ const TextMessage: FC<
           ref={textRef}
           className={`${type === 'outgoing' ? 'outgoing' : 'incoming'} full`}
           style={{
-            fontSize: isMiniVersion ? 16 : 14,
+            fontSize: IS_MINI_VERSION ? 16 : 14,
             margin: 0,
             width: typeMessage === 'imageMessage' ? 300 : undefined,
             display: '-webkit-box',
@@ -177,9 +177,9 @@ const TextMessage: FC<
         <span>
           <div
             ref={textRef}
-            className={`${type === 'outgoing' ? 'outgoing' : 'incoming'} ${isMiniVersion ? '' : 'full'}`}
+            className={`${type === 'outgoing' ? 'outgoing' : 'incoming'} ${IS_MINI_VERSION ? '' : 'full'}`}
             style={{
-              fontSize: isMiniVersion ? 16 : 14,
+              fontSize: IS_MINI_VERSION ? 16 : 14,
               margin: 0,
               display: '-webkit-box',
               WebkitLineClamp: expanded ? 'unset' : 6,
@@ -215,7 +215,7 @@ const TextMessage: FC<
           )}
         </span>
       </Space>
-      {typeMessage === 'imageMessage' && !isMiniVersion && (
+      {typeMessage === 'imageMessage' && !IS_MINI_VERSION && (
         <Button loading={isLoading} onClick={handleDownloadFile}>
           {t('DOWNLOAD')}
         </Button>

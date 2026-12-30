@@ -11,7 +11,7 @@ import AvatarImage from 'components/UI/avatar-image.component';
 import { FULL_CHAT_HISTORY_COUNT } from 'configs';
 import { useActions, useAppSelector, useMediaQuery } from 'hooks';
 import { useGetChatHistoryQuery, useGetChatsQuery } from 'services/green-api/endpoints';
-import { selectActiveChat, selectType } from 'store/slices/chat.slice';
+import { selectActiveChat } from 'store/slices/chat.slice';
 import { selectInstance, selectTypeInstance } from 'store/slices/instances.slice';
 import { ActiveChat } from 'types';
 import {
@@ -22,10 +22,10 @@ import {
   isContactInfo,
   isWhatsAppOfficialChat,
 } from 'utils';
+import { CHAT_TYPE, IS_WHITE_LABEL } from 'utils/query-params';
 
 const ContactChatHeader: FC = () => {
   const activeChat = useAppSelector(selectActiveChat) as ActiveChat;
-  const type = useAppSelector(selectType);
   const instanceCredentials = useAppSelector(selectInstance);
   const typeInstance = useAppSelector(selectTypeInstance);
   const { t } = useTranslation();
@@ -39,9 +39,10 @@ const ContactChatHeader: FC = () => {
   const isTelegram = typeInstance === 'telegram';
   const isGroup = activeChat.chatId?.includes('@g.us') || activeChat.chatId?.startsWith('-');
   const showCallButton =
+    !IS_WHITE_LABEL &&
     typeInstance === 'whatsapp' &&
     !isGroup &&
-    (type === 'console-page' || type === 'instance-view-page');
+    (CHAT_TYPE === 'console-page' || CHAT_TYPE === 'instance-view-page');
 
   const isOfficial = isWhatsAppOfficialChat(activeChat.chatId);
   const isBotChat = isBotChatType(activeChat.chatType);
@@ -132,7 +133,7 @@ const ContactChatHeader: FC = () => {
           />
         )}
         {headerPhoneNumber && <span>{headerPhoneNumber}</span>}
-        {type !== 'one-chat-only' &&
+        {CHAT_TYPE !== 'one-chat-only' &&
           (isMobile ? (
             <a
               className="back-button"

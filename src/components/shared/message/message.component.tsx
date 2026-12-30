@@ -14,10 +14,9 @@ import PollMessage from './poll-message.component';
 import QuotedMessage from './quoted-message.component';
 import TemplateMessage from './template-message/template-message.component';
 import TextMessage from './text-message.component';
-import { useAppSelector } from 'hooks';
-import { selectMiniVersion } from 'store/slices/chat.slice';
 import { LanguageLiteral, MessageDataForRender } from 'types';
 import { getMessageDate, getOutgoingStatusMessageIcon, isSafari } from 'utils';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 export interface MessageProps {
   messageDataForRender: MessageDataForRender;
@@ -50,8 +49,6 @@ const Message: FC<MessageProps> = ({ messageDataForRender, preview }) => {
     reactions,
   } = messageDataForRender;
 
-  const isMiniVersion = useAppSelector(selectMiniVersion);
-
   const {
     t,
     i18n: { resolvedLanguage },
@@ -62,10 +59,10 @@ const Message: FC<MessageProps> = ({ messageDataForRender, preview }) => {
 
   useEffect(() => {
     const element = messageRef.current;
-    if (isLastMessage && element && !isMiniVersion && !isSafari()) {
+    if (isLastMessage && element && !IS_MINI_VERSION && !isSafari()) {
       element.scrollIntoView();
     }
-  }, [isLastMessage, isMiniVersion]);
+  }, [isLastMessage]);
 
   const [showDeletedMessage, setShowDeletedMessage] = useState(false);
   let messageBody;
@@ -90,7 +87,7 @@ const Message: FC<MessageProps> = ({ messageDataForRender, preview }) => {
             data={pollMessageData}
             type={type}
             senderName={senderName}
-            isMiniVersion={isMiniVersion}
+            isMiniVersion={IS_MINI_VERSION}
           />
         </MessageErrorBoundary>
       );
@@ -106,13 +103,13 @@ const Message: FC<MessageProps> = ({ messageDataForRender, preview }) => {
           <TemplateMessage templateMessage={templateMessage} type={type} />
         </MessageErrorBoundary>
       );
-    } else if (typeMessage === 'audioMessage' && downloadUrl && !isMiniVersion) {
+    } else if (typeMessage === 'audioMessage' && downloadUrl && !IS_MINI_VERSION) {
       messageBody = (
         <MessageErrorBoundary type={type} jsonMessage={jsonMessage}>
           <AudioMessage downloadUrl={downloadUrl} type={type} />
         </MessageErrorBoundary>
       );
-    } else if (downloadUrl && typeMessage !== 'stickerMessage' && !isMiniVersion) {
+    } else if (downloadUrl && typeMessage !== 'stickerMessage' && !IS_MINI_VERSION) {
       messageBody = (
         <FileMessage
           fileName={fileName}
@@ -141,11 +138,11 @@ const Message: FC<MessageProps> = ({ messageDataForRender, preview }) => {
   return (
     <div
       ref={messageRef}
-      style={{ maxWidth: isMiniVersion ? 'unset' : 500 }}
+      style={{ maxWidth: IS_MINI_VERSION ? 'unset' : 500 }}
       className={clsx(
         'message',
         type === 'outgoing' ? 'outgoing' : 'incoming',
-        type === 'outgoing' && !isMiniVersion && 'full',
+        type === 'outgoing' && !IS_MINI_VERSION && 'full',
         !interactiveButtonsMessage && 'p-10'
       )}
     >
@@ -188,7 +185,7 @@ const Message: FC<MessageProps> = ({ messageDataForRender, preview }) => {
         messageBody
       )}
 
-      {!isDeleted && caption && !isMiniVersion && (
+      {!isDeleted && caption && !IS_MINI_VERSION && (
         <TextMessage
           textMessage={caption}
           typeMessage={typeMessage}

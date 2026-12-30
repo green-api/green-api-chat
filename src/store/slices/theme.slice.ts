@@ -3,8 +3,11 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from 'store';
 import { Themes } from 'types';
 import { isPageInIframe } from 'utils';
+import { QUERY_THEME } from 'utils/query-params';
 
 function getInitialState() {
+  if (QUERY_THEME) return QUERY_THEME;
+
   if (!isPageInIframe()) return Themes.Default;
 
   const themeFromLocalStorage = localStorage.getItem('theme');

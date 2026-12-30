@@ -5,20 +5,18 @@ import { useTranslation } from 'react-i18next';
 import InstanceIcon from 'assets/icons/instance-icon.svg?react';
 import LogoutIcon from 'assets/icons/logout-icon.svg?react';
 import ProfileIcon from 'assets/icons/profile-icon.svg?react';
-import { useActions, useAppSelector } from 'hooks';
+import { useActions } from 'hooks';
 import { useBreakpoint } from 'hooks/use-breakpoint.hook';
-import { selectType } from 'store/slices/chat.slice';
 import { UserSideActiveMode } from 'types';
+import { CHAT_TYPE } from 'utils/query-params';
 
 export const SettingsSelect = () => {
   const { setUserSideActiveMode, setActiveChat } = useActions();
   const { t } = useTranslation();
   const { isMobile, isTablet } = useBreakpoint();
 
-  const type = useAppSelector(selectType);
-
   const SETTINGS_SELECT_ITEMS = [
-    type === 'partner-iframe' || type === 'one-chat-only'
+    CHAT_TYPE === 'partner-iframe' || CHAT_TYPE === 'one-chat-only'
       ? null
       : {
           key: 'instance',

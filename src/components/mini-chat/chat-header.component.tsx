@@ -8,24 +8,26 @@ import CallButton from 'components/shared/call-button.component';
 import { MINI_CHAT_HISTORY_COUNT } from 'configs';
 import { useActions, useAppSelector } from 'hooks';
 import { useGetChatHistoryQuery, useGetChatsQuery } from 'services/green-api/endpoints';
-import { selectActiveChat, selectType } from 'store/slices/chat.slice';
+import { selectActiveChat } from 'store/slices/chat.slice';
 import { selectInstance, selectTypeInstance } from 'store/slices/instances.slice';
 import { selectPlatform } from 'store/slices/user.slice';
 import { getFirstNonEmptyString } from 'utils';
+import { CHAT_TYPE, IS_WHITE_LABEL } from 'utils/query-params';
 
 const ChatHeader: FC = () => {
   const activeChat = useAppSelector(selectActiveChat);
   const platform = useAppSelector(selectPlatform);
   const instanceCredentials = useAppSelector(selectInstance);
   const typeInstance = useAppSelector(selectTypeInstance);
-  const type = useAppSelector(selectType);
 
   const { t } = useTranslation();
 
   const { setActiveChat } = useActions();
 
   const showCallButton =
-    typeInstance === 'whatsapp' && (type === 'console-page' || type === 'instance-view-page');
+    !IS_WHITE_LABEL &&
+    typeInstance === 'whatsapp' &&
+    (CHAT_TYPE === 'console-page' || CHAT_TYPE === 'instance-view-page');
 
   const { data: chats } = useGetChatsQuery(instanceCredentials, {
     skip:

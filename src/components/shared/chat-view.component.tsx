@@ -16,7 +16,7 @@ import { useActions, useAppSelector } from 'hooks';
 import { useIsMaxInstance } from 'hooks/use-is-max-instance';
 import { useIsWabaInstance } from 'hooks/use-is-waba-instance';
 import { useGetChatHistoryQuery, useGetTemplatesQuery } from 'services/green-api/endpoints';
-import { selectActiveChat, selectMessageCount, selectMiniVersion } from 'store/slices/chat.slice';
+import { selectActiveChat, selectMessageCount } from 'store/slices/chat.slice';
 import { selectInstance } from 'store/slices/instances.slice';
 import {
   ActiveChat,
@@ -33,6 +33,7 @@ import {
   isMessagesDate,
   isOutgoingTemplateMessage,
 } from 'utils';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 // How close to the bottom (in px) still counts as "at the bottom" for auto-scroll purposes.
 const AT_BOTTOM_SCROLL_THRESHOLD = 80;
@@ -40,7 +41,6 @@ const AT_BOTTOM_SCROLL_THRESHOLD = 80;
 const ChatView: FC = () => {
   const instanceCredentials = useAppSelector(selectInstance);
   const activeChat = useAppSelector(selectActiveChat) as ActiveChat;
-  const isMiniVersion = useAppSelector(selectMiniVersion);
 
   const count = useAppSelector(selectMessageCount);
   const { setMessageCount } = useActions();
@@ -81,7 +81,7 @@ const ChatView: FC = () => {
     {
       ...instanceCredentials,
       chatId: activeChat.chatId,
-      count: isMiniVersion ? MINI_CHAT_HISTORY_COUNT : count,
+      count: IS_MINI_VERSION ? MINI_CHAT_HISTORY_COUNT : count,
     },
     {
       skipPollingIfUnfocused: true,
@@ -175,9 +175,9 @@ const ChatView: FC = () => {
     }
   }, [messages, templates]);
 
-  const loaderVisible = !isMiniVersion && (isFetching || isRateLimitError);
+  const loaderVisible = !IS_MINI_VERSION && (isFetching || isRateLimitError);
 
-  const requestedCount = isMiniVersion ? MINI_CHAT_HISTORY_COUNT : count;
+  const requestedCount = IS_MINI_VERSION ? MINI_CHAT_HISTORY_COUNT : count;
   const hasMoreMessages = !messages || messages.length >= requestedCount;
   const canLoadMore = hasMoreMessages && count < MAX_CHAT_HISTORY_COUNT;
   const isLimitReached = hasMoreMessages && count >= MAX_CHAT_HISTORY_COUNT;
@@ -370,7 +370,7 @@ const ChatView: FC = () => {
 
   if (isLoading || templatesLoading) {
     return (
-      <div className={`chat-view flex-center ${isMiniVersion ? '' : 'full'}`}>
+      <div className={`chat-view flex-center ${IS_MINI_VERSION ? '' : 'full'}`}>
         <Spin size="large" />
       </div>
     );
@@ -378,7 +378,7 @@ const ChatView: FC = () => {
 
   if (error && !isRateLimitError) {
     return (
-      <div className={`chat-view flex-center ${isMiniVersion ? '' : 'full'}`}>
+      <div className={`chat-view flex-center ${IS_MINI_VERSION ? '' : 'full'}`}>
         <Empty description={getErrorMessage(error, t)} />
       </div>
     );
@@ -386,14 +386,14 @@ const ChatView: FC = () => {
 
   if (isRateLimitError && !messages) {
     return (
-      <div className={`chat-view flex-center ${isMiniVersion ? '' : 'full'}`}>
+      <div className={`chat-view flex-center ${IS_MINI_VERSION ? '' : 'full'}`}>
         <Spin size="large" />
       </div>
     );
   }
 
   return (
-    <div className={`chat-view ${isMiniVersion ? '' : 'full'}`} ref={chatViewRef}>
+    <div className={`chat-view ${IS_MINI_VERSION ? '' : 'full'}`} ref={chatViewRef}>
       {isRateLimitError ? null : canLoadMore ? (
         <div style={{ textAlign: 'center', padding: '12px 0' }}>
           <Button onClick={handleLoadMore}>{t('LOAD_MORE_MESSAGES')}</Button>
@@ -435,7 +435,7 @@ const ChatView: FC = () => {
         let templateMessage: ParsedWabaTemplateInterface | undefined;
         let interactiveButtonsMessage: ParsedWabaTemplateInterface | undefined;
 
-        if (message.templateMessage && !isMiniVersion) {
+        if (message.templateMessage && !IS_MINI_VERSION) {
           if (isOutgoingTemplateMessage(message.templateMessage, message.type)) {
             const id = message.templateMessage.templateId;
             const templateData = templates?.templates.find(
@@ -481,7 +481,7 @@ const ChatView: FC = () => {
           }
         }
 
-        if (message.interactiveButtons && !isMiniVersion) {
+        if (message.interactiveButtons && !IS_MINI_VERSION) {
           interactiveButtonsMessage = {
             header: message.interactiveButtons.titleText,
             data: message.interactiveButtons.contentText,

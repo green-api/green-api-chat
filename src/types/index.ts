@@ -38,8 +38,6 @@ export interface ChatState {
   activeChat: ActiveChat | null;
   userSideActiveMode: UserSideActiveMode;
   activeSendingMode: SendingMethodName | null;
-  isMiniVersion: boolean;
-  type: ChatType;
   messageCount: number;
   isContactInfoOpen: boolean;
   activeTemplate: WabaTemplateInterface | null;
@@ -229,6 +227,8 @@ export interface MessageDataInit {
       enableCalls?: boolean;
       typeInstance: TypeInstance;
       instanceList: ExpandedInstanceInterface[];
+      brandDescription?: string;
+      logo?: string;
     };
 }
 

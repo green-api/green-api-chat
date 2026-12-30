@@ -2,7 +2,6 @@ import { FC, useEffect, useLayoutEffect, useState } from 'react';
 
 import { Layout, message } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 
 import emptyAvatar from 'assets/avatar/emptyAvatar.svg';
 import emptyAvatarButAvailable from 'assets/avatar/emptyAvatarButAvailable.svg';
@@ -17,43 +16,38 @@ import {
   useLazyGetGroupDataQuery,
   useLazyGetSettingsQuery,
 } from 'services/green-api/endpoints';
-import { selectMiniVersion } from 'store/slices/chat.slice';
-import {
-  selectInstance,
-  selectInstanceList,
-  selectTypeInstance,
-} from 'store/slices/instances.slice';
+import { selectInstance, selectInstanceList } from 'store/slices/instances.slice';
 import { selectUser } from 'store/slices/user.slice';
 import { GetChatsResponseInterface, MessageEventTypeEnum, TariffsEnum } from 'types';
 import {
   isAuth,
-  isPartnerChat,
-  isValidChatType,
   isConsoleMessageData,
   getIsChatWorkingFromStorage,
   isPageInIframe,
   getErrorMessage,
   getPhoneNumberFromChatId,
-  getTypeInstanceFromQuery,
-  isValidTheme,
-  withTrailingSlash,
 } from 'utils';
+import {
+  IS_MINI_VERSION,
+  IS_PARTNER_CHAT,
+  PARTNER_CREDENTIALS,
+  QUERY_CHAT_ID,
+  QUERY_THEME,
+  QUERY_TYPE_INSTANCE,
+  getTypeInstanceFromQuery,
+} from 'utils/query-params';
 
 const BaseLayout: FC = () => {
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const user = useAppSelector(selectUser);
   const selectedInstance = useAppSelector(selectInstance);
   const instanceList = useAppSelector(selectInstanceList);
-  const typeInstance = useAppSelector(selectTypeInstance);
   const [isEventAdded, setIsEventAdded] = useState(false);
-  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const [isThemeSet, setIsThemeSet] = useState(false);
 
   const { i18n } = useTranslation();
 
   const {
-    setType,
     setSelectedInstance,
     setBrandData,
     setTheme,
@@ -118,7 +112,15 @@ const BaseLayout: FC = () => {
             });
 
             setPlatform(event.data.payload.platform);
-            setTheme(event.data.payload.theme);
+            if (event.data.payload.theme) {
+              setIsThemeSet(true);
+              setTheme(event.data.payload.theme);
+            }
+
+            setBrandData({
+              description: event.data.payload.brandDescription,
+              brandImageUrl: event.data.payload.logo,
+            });
 
             return i18n.changeLanguage(event.data.payload.locale);
           }
@@ -160,65 +162,33 @@ const BaseLayout: FC = () => {
   }, [instanceList, selectedInstance, setSelectedInstance]);
 
   useLayoutEffect(() => {
-    if (searchParams.has('type')) {
-      const chatType = searchParams.get('type');
-      if (chatType && isValidChatType(chatType)) {
-        setType(chatType);
-      }
-    }
+    if (PARTNER_CREDENTIALS) {
+      const { idInstance, apiTokenInstance, apiUrl, mediaUrl } = PARTNER_CREDENTIALS;
 
-    if (isPartnerChat(searchParams)) {
-      const idInstance = searchParams.get('idInstance');
-      const apiTokenInstance = searchParams.get('apiTokenInstance');
-      const apiUrl = searchParams.get('apiUrl');
-      const mediaUrl = searchParams.get('mediaUrl');
-
-      if (!idInstance || !apiTokenInstance || !apiUrl || !mediaUrl) return;
-
-      const normalizedApiUrl = withTrailingSlash(apiUrl);
-      const normalizedMediaUrl = withTrailingSlash(mediaUrl);
-      const brandDescription = searchParams.get('dsc');
-      const brandImageUrl = searchParams.get('logo');
-      const theme = searchParams.get('theme');
-      const chatType = searchParams.get('type');
-      const queryTypeInstance = getTypeInstanceFromQuery(searchParams.get('typeInstance'));
-
-      brandDescription && setBrandData({ description: brandDescription });
-      brandImageUrl && setBrandData({ brandImageUrl });
-      theme && isValidTheme(theme) && setTheme(theme);
+      QUERY_THEME && setTheme(QUERY_THEME);
 
       (async () => {
         const { data: instanceSettings } = await getSettings({
-          idInstance: +idInstance,
-          apiTokenInstance,
-          apiUrl: normalizedApiUrl,
-          mediaUrl: normalizedMediaUrl,
+          ...PARTNER_CREDENTIALS,
         });
 
         const typeInstance = getTypeInstanceFromQuery(
           instanceSettings?.typeInstance,
-          queryTypeInstance
+          QUERY_TYPE_INSTANCE
         );
         const isMaxOrTelegramInstance = typeInstance === 'v3' || typeInstance === 'telegram';
 
-        if (chatType && isValidChatType(chatType)) {
-          setType(chatType);
-        } else {
-          setType('partner-iframe');
-        }
-
         setSelectedInstance({
-          idInstance: +idInstance,
+          idInstance,
           apiTokenInstance,
-          apiUrl: normalizedApiUrl,
-          mediaUrl: normalizedMediaUrl,
+          apiUrl,
+          mediaUrl,
           tariff: TariffsEnum.Business,
           typeInstance,
         });
 
-        if (searchParams.has('chatId')) {
-          setType('one-chat-only');
-          const chatId = searchParams.get('chatId');
+        if (QUERY_CHAT_ID !== null) {
+          const chatId = QUERY_CHAT_ID;
 
           if (chatId) {
             let contactInfo = undefined;
@@ -232,10 +202,10 @@ const BaseLayout: FC = () => {
             ) {
               const { data, error: groupDataError } = await getGroupData({
                 ...(isMaxOrTelegramInstance ? { chatId } : { groupId: chatId }),
-                apiUrl: normalizedApiUrl,
-                mediaUrl: normalizedMediaUrl,
+                apiUrl,
+                mediaUrl,
                 apiTokenInstance,
-                idInstance: +idInstance,
+                idInstance,
               });
 
               if (data && data !== 'Error: item-not-found') groupInfo = data;
@@ -243,10 +213,10 @@ const BaseLayout: FC = () => {
 
               const { data: avatarData } = await getAvatar({
                 chatId,
-                apiUrl: normalizedApiUrl,
-                mediaUrl: normalizedMediaUrl,
+                apiUrl,
+                mediaUrl,
                 apiTokenInstance,
-                idInstance: +idInstance,
+                idInstance,
               });
 
               if (avatarData) {
@@ -260,10 +230,10 @@ const BaseLayout: FC = () => {
             if (!chatId.includes('g.us') && !idInstance.toString().startsWith('7835')) {
               const { data, error: contactInfoError } = await getContactInfo({
                 chatId,
-                apiUrl: normalizedApiUrl,
-                mediaUrl: normalizedMediaUrl,
+                apiUrl,
+                mediaUrl,
                 apiTokenInstance,
-                idInstance: +idInstance,
+                idInstance,
               });
 
               contactInfo = data;
@@ -274,10 +244,10 @@ const BaseLayout: FC = () => {
             let matchedChat;
             if (!idInstance.toString().startsWith('7835')) {
               const { data: chatsData } = await getChats({
-                apiUrl: normalizedApiUrl,
-                mediaUrl: normalizedMediaUrl,
+                apiUrl,
+                mediaUrl,
                 apiTokenInstance,
-                idInstance: +idInstance,
+                idInstance,
               });
 
               matchedChat = chatsData?.find(
@@ -314,27 +284,27 @@ const BaseLayout: FC = () => {
         }
       })();
     }
-  }, [searchParams, typeInstance]);
+  }, []);
 
   useEffect(() => {
     const isNotAuthorized = !isAuth(user);
-    const isNotPartner = !isPartnerChat(searchParams);
+    const isNotPartner = !IS_PARTNER_CHAT;
     const isNotIframe = !isPageInIframe();
 
-    const shouldThrowOnMini = isNotAuthorized && !isMiniVersion && isNotPartner && isEventAdded;
+    const shouldThrowOnMini = isNotAuthorized && !IS_MINI_VERSION && isNotPartner && isEventAdded;
     const shouldThrowOnTab = isNotAuthorized && isNotPartner && isNotIframe && !selectedInstance;
 
     if (shouldThrowOnMini || shouldThrowOnTab) {
       throw new Error('NO_INSTANCE_CREDENTIALS');
     }
-  }, [user, isMiniVersion, searchParams, isEventAdded, selectedInstance]);
+  }, [user, isEventAdded, selectedInstance]);
 
-  if (!isThemeSet && isPageInIframe() && !isPartnerChat(searchParams)) return null;
+  if (!isThemeSet && isPageInIframe() && !IS_PARTNER_CHAT) return null;
 
   return (
     <Layout className="app">
-      <Layout.Content className={`main ${!isMiniVersion ? 'flex-center' : ''}`}>
-        {isMiniVersion ? <MiniChat /> : <FullChat />}
+      <Layout.Content className={`main ${!IS_MINI_VERSION ? 'flex-center' : ''}`}>
+        {IS_MINI_VERSION ? <MiniChat /> : <FullChat />}
       </Layout.Content>
     </Layout>
   );

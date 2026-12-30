@@ -6,18 +6,15 @@ import Aside from './aside/aside.component';
 import ContentSide from './content-side/content-side.component';
 import MobileNav from './mobile-nav/mobile-nav.component';
 import UserSide from './user-side/user-side.component';
-import { useAppSelector } from 'hooks';
-import { selectType } from 'store/slices/chat.slice';
+import { CHAT_TYPE } from 'utils/query-params';
 
 const Chat: FC = () => {
-  const type = useAppSelector(selectType);
-
-  const renderAside = type !== 'mobile-mode' && type !== 'one-chat-only';
-  const renderUserSide = type !== 'one-chat-only';
+  const renderAside = CHAT_TYPE !== 'mobile-mode' && CHAT_TYPE !== 'one-chat-only';
+  const renderUserSide = CHAT_TYPE !== 'one-chat-only';
 
   return (
     <Flex
-      className={`full-chat ${type === 'console-page' ? 'console-page' : ''}`}
+      className={`full-chat ${CHAT_TYPE === 'console-page' ? 'console-page' : ''}`}
       style={{ overflowY: 'hidden' }}
     >
       {renderAside && <Aside />}

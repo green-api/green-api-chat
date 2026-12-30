@@ -5,12 +5,11 @@ import { Outlet, useNavigate } from 'react-router-dom';
 
 import { Routes } from 'configs';
 import { useAppSelector } from 'hooks';
-import { selectMiniVersion } from 'store/slices/chat.slice';
 import { selectPlatform, selectUser } from 'store/slices/user.slice';
 import { isAuth } from 'utils';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 const AuthLayout: FC = () => {
-  const isMiniVersion = useAppSelector(selectMiniVersion);
   const platform = useAppSelector(selectPlatform);
   const user = useAppSelector(selectUser);
 
@@ -22,7 +21,7 @@ const AuthLayout: FC = () => {
     }
   }, [user, navigate]);
 
-  if (isMiniVersion || platform !== 'web') {
+  if (IS_MINI_VERSION || platform !== 'web') {
     return <></>;
   }
 

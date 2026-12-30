@@ -5,14 +5,13 @@ import { Flex } from 'antd';
 import AsideItem from './aside-item.component';
 import { asideBottomIconItems, asideTopIconItems } from 'configs';
 import { useAppSelector } from 'hooks';
-import { selectType } from 'store/slices/chat.slice';
 import { selectTypeInstance } from 'store/slices/instances.slice';
+import { CHAT_TYPE } from 'utils/query-params';
 
 const Aside: FC = () => {
-  const type = useAppSelector(selectType);
   const typeInstance = useAppSelector(selectTypeInstance);
 
-  const items = asideTopIconItems(type, typeInstance);
+  const items = asideTopIconItems(CHAT_TYPE, typeInstance);
 
   return (
     <aside className="aside">

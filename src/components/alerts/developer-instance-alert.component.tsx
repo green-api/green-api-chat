@@ -3,15 +3,12 @@ import { FC } from 'react';
 import { Empty } from 'antd';
 
 import DeveloperInstanceAlertDescription from './developer-instance-alert-description.component';
-import { useAppSelector } from 'hooks';
-import { selectMiniVersion } from 'store/slices/chat.slice';
+import { IS_MINI_VERSION } from 'utils/query-params';
 
 const DeveloperInstanceAlert: FC = () => {
-  const isMiniVersion = useAppSelector(selectMiniVersion);
-
   return (
     <Empty
-      className={`${isMiniVersion ? 'min-height-320' : 'height-720'} p-10`}
+      className={`${IS_MINI_VERSION ? 'min-height-320' : 'height-720'} p-10`}
       description={<DeveloperInstanceAlertDescription />}
     />
   );

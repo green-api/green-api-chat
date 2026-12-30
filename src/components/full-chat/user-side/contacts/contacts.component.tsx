@@ -58,7 +58,13 @@ const Contacts: FC = () => {
 
   return (
     <Flex className="contacts-section" vertical>
-      <Flex className="contacts-section__header" align="center" justify="space-between" gap={8}>
+      <Flex
+        className="contacts-section__header"
+        align="center"
+        justify="space-between"
+        gap={8}
+        wrap
+      >
         <Typography.Title level={2} className="contacts-section__title">
           {t('CONTACTS')}
         </Typography.Title>

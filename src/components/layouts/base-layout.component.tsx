@@ -47,8 +47,15 @@ const BaseLayout: FC = () => {
 
   const { i18n } = useTranslation();
 
-  const { setSelectedInstance, setTheme, login, setPlatform, setActiveChat, setInstanceList } =
-    useActions();
+  const {
+    setSelectedInstance,
+    setBrandData,
+    setTheme,
+    login,
+    setPlatform,
+    setActiveChat,
+    setInstanceList,
+  } = useActions();
 
   const [getContactInfo] = useLazyGetContactInfoQuery();
   const [getChats] = useLazyGetChatsQuery();
@@ -105,7 +112,15 @@ const BaseLayout: FC = () => {
             });
 
             setPlatform(event.data.payload.platform);
-            setTheme(event.data.payload.theme);
+            if (event.data.payload.theme) {
+              setIsThemeSet(true);
+              setTheme(event.data.payload.theme);
+            }
+
+            setBrandData({
+              description: event.data.payload.brandDescription,
+              brandImageUrl: event.data.payload.logo,
+            });
 
             return i18n.changeLanguage(event.data.payload.locale);
           }

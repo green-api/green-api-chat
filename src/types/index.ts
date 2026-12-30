@@ -43,6 +43,8 @@ export interface ChatState {
   activeTemplate: WabaTemplateInterface | null;
   templateMessagesLoading: boolean;
   searchQuery: string;
+  description?: string;
+  brandImgUrl?: string;
   replyMessage: MessageDataForRender | null;
   lastMessagesByChatId: Record<string, MessageInterface | null>;
   lastMessagesInstanceKey: string | null;
@@ -225,6 +227,8 @@ export interface MessageDataInit {
       enableCalls?: boolean;
       typeInstance: TypeInstance;
       instanceList: ExpandedInstanceInterface[];
+      brandDescription?: string;
+      logo?: string;
     };
 }
 

@@ -4,6 +4,7 @@ import { FULL_CHAT_HISTORY_COUNT } from 'configs';
 import { RootState } from 'store';
 import { instancesActions } from 'store/slices/instances.slice';
 import { ChatState, InstanceInterface, MessageInterface } from 'types';
+import { BRAND_DESCRIPTION, BRAND_IMAGE_URL } from 'utils/query-params';
 
 const getInstanceKey = ({ idInstance, apiTokenInstance, apiUrl }: InstanceInterface) =>
   `${idInstance}:${apiTokenInstance}:${apiUrl}`;
@@ -17,6 +18,8 @@ const initialState: ChatState = {
   activeTemplate: null,
   templateMessagesLoading: false,
   searchQuery: '',
+  description: BRAND_DESCRIPTION ?? undefined,
+  brandImgUrl: BRAND_IMAGE_URL ?? undefined,
   replyMessage: null,
   lastMessagesByChatId: {},
   lastMessagesInstanceKey: null,
@@ -52,6 +55,17 @@ const chatSlice = createSlice({
 
     setReplyMessage: (state, action: PayloadAction<ChatState['replyMessage']>) => {
       state.replyMessage = action.payload;
+    },
+
+    setBrandData: (
+      state,
+      action: PayloadAction<{
+        description?: ChatState['description'];
+        brandImageUrl?: ChatState['brandImgUrl'];
+      }>
+    ) => {
+      action.payload.description && (state.description = action.payload.description);
+      action.payload.brandImageUrl && (state.brandImgUrl = action.payload.brandImageUrl);
     },
 
     setSearchQuery: (state, action: PayloadAction<string>) => {
@@ -90,6 +104,8 @@ export const selectActiveSendingMode = (state: RootState) => state.chatReducer.a
 export const selectMessageCount = (state: RootState) => state.chatReducer.messageCount;
 export const selectIsContactInfoOpen = (state: RootState) => state.chatReducer.isContactInfoOpen;
 export const selectActiveTemplate = (state: RootState) => state.chatReducer.activeTemplate;
+export const selectDescription = (state: RootState) => state.chatReducer.description;
+export const selectBrandImgUrl = (state: RootState) => state.chatReducer.brandImgUrl;
 export const selectSearchQuery = (state: RootState) => state.chatReducer.searchQuery;
 export const selectReplyMessage = (state: RootState) => state.chatReducer.replyMessage;
 export const selectLastMessagesByChatId = (state: RootState) =>
